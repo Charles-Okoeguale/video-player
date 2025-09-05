@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Video } from 'lucide-react';
 
 interface VideoPlayerProps {
   currentVideoId: string;

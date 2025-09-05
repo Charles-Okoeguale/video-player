@@ -162,7 +162,7 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
               name="name"
               value={formData.name}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              className={` text-black w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                 formErrors.name ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Enter video name"
@@ -186,7 +186,7 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
               value={formData.description}
               onChange={handleInputChange}
               rows={3}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
+              className={`text-black w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
                 formErrors.description ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Enter video description"
@@ -207,10 +207,10 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
               name="youtubeUrl"
               value={formData.youtubeUrl}
               onChange={handleInputChange}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              className={`text-black w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                 formErrors.youtubeUrl ? 'border-red-500' : 'border-gray-300'
               }`}
-              placeholder="https://www.youtube.com/watch?v=..."
+              placeholder="Enter youtube url"
               disabled={submitting}
             />
             {formErrors.youtubeUrl && (
