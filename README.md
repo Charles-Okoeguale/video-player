@@ -1,26 +1,18 @@
 # Learning Videos App
 
-A Next.js application for managing and watching educational YouTube videos with PostgreSQL database integration.
-
-## Features
-
-- 📺 YouTube video player integration
-- 📝 Add/delete videos with metadata
-- 🗄️ PostgreSQL database storage
-- 🐳 Docker containerized database
-- 🎯 Automatic database seeding
+A responsive web application for managing and watching educational YouTube videos. Built with Next.js, TypeScript, Tailwind CSS, and PostgreSQL.
 
 ## Prerequisites
 
-- Node.js 18+ 
-- Docker and Docker Compose
-- npm or yarn
+- **Node.js** (v18 or higher)
+- **Running Docker** and **Docker Compose**
+- **npm** or **yarn**
 
 ## Quick Start
 
 1. **Clone and install dependencies:**
    ```bash
-   git clone <your-repo>
+   git clone <repository-url>
    cd learning-videos-app
    npm install
    ```
@@ -29,11 +21,10 @@ A Next.js application for managing and watching educational YouTube videos with 
    ```bash
    npm run dev
    ```
-   
    This command will:
-   - Start PostgreSQL in Docker
+   - Start PostgreSQL database in Docker
    - Run database migrations
-   - Seed the database with sample videos
+   - Seed the database with sample data
    - Start the Next.js development server
 
 3. **Open your browser:**
@@ -41,70 +32,90 @@ A Next.js application for managing and watching educational YouTube videos with 
    http://localhost:3000
    ```
 
+## Manual Setup
+
+If you prefer to run commands separately:
+
+1. **Start the database:**
+   ```bash
+   npm run dev:db
+   ```
+
+2. **Run database migrations:**
+   ```bash
+   npm run db:migrate
+   ```
+
+3. **Seed the database:**
+   ```bash
+   npm run db:seed
+   ```
+
+4. **Start the development server:**
+   ```bash
+   npx next dev
+   ```
+
 ## Available Scripts
 
-- `npm run dev` - Start development server with database
-- `npm run dev:db` - Start only the PostgreSQL container
+- `npm run dev` - Start everything (database + app)
+- `npm run dev:db` - Start PostgreSQL database only
 - `npm run db:migrate` - Run database migrations
 - `npm run db:seed` - Seed database with sample data
 - `npm run db:studio` - Open Prisma Studio (database GUI)
 - `npm run build` - Build for production
 - `npm run start` - Start production server
+- `npm run lint` - Run ESLint
 
-## Database Schema
+## Database
 
-```sql
-model Video {
-  id          String   @id @default(cuid())
-  name        String
-  description String
-  youtubeId   String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-```
+The application uses PostgreSQL running in Docker:
+- **Host:** localhost:5432
+- **Database:** learning_videos
+- **Username:** postgres
+- **Password:** password
 
-## API Endpoints
+## Tech Stack
 
-- `GET /api/videos` - Get all videos
-- `POST /api/videos` - Create a new video
-- `GET /api/videos/[id]` - Get a specific video
-- `DELETE /api/videos/[id]` - Delete a video
+- **Frontend:** Next.js 15, React 19, TypeScript
+- **Styling:** Tailwind CSS 4
+- **Database:** PostgreSQL, Prisma ORM
+- **Icons:** Lucide React
+- **Containerization:** Docker Compose
+
+## Features
+
+- Add YouTube videos with name and description
+- Responsive video player
+- Mobile-optimized card layout
+- Desktop table view with pagination
+- Video deletion with player sync
+- Toast notifications
+- Form validation
 
 ## Environment Variables
 
-The application uses these environment variables (automatically configured):
-
-```env
+The `.env` file contains:
+```
 DATABASE_URL="postgresql://postgres:password@localhost:5432/learning_videos"
 ```
-
-## Docker Services
-
-- **PostgreSQL 15**: Database server on port 5432
-- **Persistent Volume**: Data persists between container restarts
 
 ## Troubleshooting
 
 **Database connection issues:**
 ```bash
-# Restart the database
 docker-compose down
 docker-compose up -d
-
-# Reset database
 npm run db:migrate
-npm run db:seed
 ```
 
 **Port conflicts:**
 - PostgreSQL uses port 5432
 - Next.js uses port 3000
-- Make sure these ports are available
+- Ensure these ports are available
 
-## Tech Stack
-
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
-- **Backend**: Next.js API Routes, Prisma ORM
-- **Database**: PostgreSQL 15
-- **Infrastructure**: Docker Compose
+**Reset database:**
+```bash
+docker-compose down -v
+npm run dev
+```
