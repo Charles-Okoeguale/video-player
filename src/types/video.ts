@@ -3,6 +3,8 @@ export interface VideoData {
   name: string;
   description: string;
   youtubeId: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface FormData {

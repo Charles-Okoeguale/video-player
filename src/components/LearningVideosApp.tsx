@@ -1,25 +1,13 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trash2, Play, Plus, Video } from 'lucide-react';
 import { VideoData, FormData } from '@/types/video';
 
 const LearningVideosApp: React.FC = () => {
-  const [videos, setVideos] = useState<VideoData[]>([
-    {
-      id: '1',
-      name: 'Introduction to React',
-      description: 'Learn the basics of React components and JSX',
-      youtubeId: 'SqcY0GlETPk'
-    },
-    {
-      id: '2', 
-      name: 'TypeScript Fundamentals',
-      description: 'Understanding types, interfaces, and TypeScript basics',
-      youtubeId: '30LWjhZzg50'
-    }
-  ]);
-  
+  const [videos, setVideos] = useState<VideoData[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentVideoId, setCurrentVideoId] = useState<string>('SqcY0GlETPk');
   const [formData, setFormData] = useState<FormData>({
     name: '',
@@ -27,24 +15,61 @@ const LearningVideosApp: React.FC = () => {
     youtubeUrl: ''
   });
 
+  const fetchVideos = async () => {
+    try {
+      const response = await fetch('/api/videos');
+      if (response.ok) {
+        const data = await response.json();
+        setVideos(data);
+        if (data.length > 0 && currentVideoId === 'SqcY0GlETPk') {
+          setCurrentVideoId(data[0].youtubeId);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching videos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+ 
+  useEffect(() => {
+    fetchVideos();
+  }, []);
+
   const extractYouTubeId = (url: string): string => {
     const regex = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/;
     const match = url.match(regex);
     return match ? match[1] : url;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.name && formData.description && formData.youtubeUrl) {
-      const youtubeId = extractYouTubeId(formData.youtubeUrl);
-      const newVideo: VideoData = {
-        id: Date.now().toString(),
-        name: formData.name,
-        description: formData.description,
-        youtubeId: youtubeId
-      };
-      setVideos([...videos, newVideo]);
-      setFormData({ name: '', description: '', youtubeUrl: '' });
+      try {
+        const youtubeId = extractYouTubeId(formData.youtubeUrl);
+        const response = await fetch('/api/videos', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            description: formData.description,
+            youtubeId: youtubeId
+          }),
+        });
+
+        if (response.ok) {
+          const newVideo = await response.json();
+          setVideos([newVideo, ...videos]);
+          setFormData({ name: '', description: '', youtubeUrl: '' });
+        } else {
+          console.error('Failed to add video');
+        }
+      } catch (error) {
+        console.error('Error adding video:', error);
+      }
     }
   };
 
@@ -52,8 +77,20 @@ const LearningVideosApp: React.FC = () => {
     setCurrentVideoId(youtubeId);
   };
 
-  const handleDelete = (id: string) => {
-    setVideos(videos.filter(video => video.id !== id));
+  const handleDelete = async (id: string) => {
+    try {
+      const response = await fetch(`/api/videos/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setVideos(videos.filter(video => video.id !== id));
+      } else {
+        console.error('Failed to delete video');
+      }
+    } catch (error) {
+      console.error('Error deleting video:', error);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -62,6 +99,17 @@ const LearningVideosApp: React.FC = () => {
       [e.target.name]: e.target.value
     });
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Video className="w-12 h-12 mx-auto mb-4 text-blue-600 animate-pulse" />
+          <p className="text-gray-600">Loading videos...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -75,7 +123,6 @@ const LearningVideosApp: React.FC = () => {
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Video Player Section */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="text-xl font-semibold mb-4 text-gray-800">Video Player</h2>
@@ -94,14 +141,13 @@ const LearningVideosApp: React.FC = () => {
             </div>
           </div>
 
-          {/* Add Video Form */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-md p-6 mb-6">
               <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center gap-2">
                 <Plus className="w-5 h-5" />
                 Add New Video
               </h2>
-              <div className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
                     Video Name
@@ -112,7 +158,7 @@ const LearningVideosApp: React.FC = () => {
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 text-black border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="Enter video name"
                     required
                   />
@@ -128,7 +174,7 @@ const LearningVideosApp: React.FC = () => {
                     value={formData.description}
                     onChange={handleInputChange}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                    className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                     placeholder="Enter video description"
                     required
                   />
@@ -144,26 +190,24 @@ const LearningVideosApp: React.FC = () => {
                     name="youtubeUrl"
                     value={formData.youtubeUrl}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="text-black w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="https://www.youtube.com/watch?v=..."
                     required
                   />
                 </div>
                 
                 <button
-                  type="button"
-                  onClick={handleSubmit}
+                  type="submit"
                   className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 flex items-center justify-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   Add Video
                 </button>
-              </div>
+              </form>
             </div>
           </div>
         </div>
 
-        {/* Videos List */}
         <div className="mt-8">
           <div className="bg-white rounded-lg shadow-md overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200">
