@@ -18,7 +18,6 @@ const Pagination: React.FC<PaginationProps> = ({
   onPrevPage,
   onNextPage,
 }) => {
-  // Generate page numbers for pagination
   const getPageNumbers = () => {
     const pages = [];
     const maxVisiblePages = 5;

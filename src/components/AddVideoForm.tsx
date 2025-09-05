@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { FormData, VideoData } from '@/types/video';
 
-// Character limits
 const MAX_VIDEO_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 500;
 
@@ -43,7 +42,6 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
   const validateForm = (): boolean => {
     const errors: Partial<FormData> = {};
     
-    // Video name validation
     if (!formData.name.trim()) {
       errors.name = 'Video name is required';
     } else if (formData.name.trim().length < 3) {
@@ -52,7 +50,6 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
       errors.name = `Video name must be less than ${MAX_VIDEO_NAME_LENGTH} characters`;
     }
     
-    // Description validation
     if (!formData.description.trim()) {
       errors.description = 'Description is required';
     } else if (formData.description.trim().length < 10) {
@@ -61,7 +58,6 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
       errors.description = `Description must be less than ${MAX_DESCRIPTION_LENGTH} characters`;
     }
     
-    // YouTube URL validation
     if (!formData.youtubeUrl.trim()) {
       errors.youtubeUrl = 'YouTube URL is required';
     } else if (!isValidYouTubeUrl(formData.youtubeUrl.trim())) {
@@ -100,7 +96,6 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
         setFormData({ name: '', description: '', youtubeUrl: '' });
         setFormErrors({});
         
-        // Show success toast
         onSuccess(
           'Video Added Successfully!',
           `"${newVideo.name}" has been added to your library.`
@@ -126,7 +121,6 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     
-    // Apply character limits
     let limitedValue = value;
     if (name === 'name' && value.length > MAX_VIDEO_NAME_LENGTH) {
       limitedValue = value.slice(0, MAX_VIDEO_NAME_LENGTH);
@@ -139,7 +133,6 @@ const AddVideoForm: React.FC<AddVideoFormProps> = ({ onVideoAdded, onError, onSu
       [name]: limitedValue
     });
     
-    // Clear error for this field when user starts typing
     if (formErrors[name as keyof FormData]) {
       setFormErrors({
         ...formErrors,

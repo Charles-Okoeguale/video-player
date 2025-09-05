@@ -1,5 +1,5 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -15,7 +15,7 @@ import VideoList from './VideoList';
 const LearningVideosApp: React.FC = () => {
   const [videos, setVideos] = useState<VideoData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentVideoId, setCurrentVideoId] = useState<string>('SqcY0GlETPk');
+  const [currentVideoId, setCurrentVideoId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const videosPerPage = 5;
 
@@ -27,7 +27,6 @@ const LearningVideosApp: React.FC = () => {
       setCurrentPage(1);
     }
   }, [videos.length, currentPage, totalPages]);
-
 
   const fetchVideos = async () => {
     try {
@@ -68,7 +67,17 @@ const LearningVideosApp: React.FC = () => {
       });
 
       if (response.ok) {
-        setVideos(videos.filter(video => video.id !== id));
+        const updatedVideos = videos.filter(video => video.id !== id);
+        setVideos(updatedVideos);
+        
+        if (videoToDelete && videoToDelete.youtubeId === currentVideoId) {
+          if (updatedVideos.length > 0) {
+            setCurrentVideoId(updatedVideos[0].youtubeId);
+          } else {
+            setCurrentVideoId('SqcY0GlETPk');
+          }
+        }
+        
         success(
           'Video Deleted',
           videoToDelete ? `"${videoToDelete.name}" has been removed from your library.` : 'Video has been deleted.',
@@ -125,12 +134,10 @@ const LearningVideosApp: React.FC = () => {
         <Header />
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
-     
           <div className="xl:col-span-2 order-1">
             <VideoPlayer currentVideoId={currentVideoId} />
           </div>
 
-    
           <div className="xl:col-span-1 order-2">
             <AddVideoForm
               onVideoAdded={handleVideoAdded}
@@ -139,7 +146,6 @@ const LearningVideosApp: React.FC = () => {
             />
           </div>
         </div>
-
 
         <VideoList
           videos={videos}
@@ -153,7 +159,6 @@ const LearningVideosApp: React.FC = () => {
           onNextPage={handleNextPage}
         />
       </div>
-
 
       <ToastContainer toasts={toasts} onClose={removeToast} />
     </div>
