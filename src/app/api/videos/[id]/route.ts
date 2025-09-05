@@ -4,10 +4,11 @@ import { prisma } from '@/lib/prisma'
 // DELETE /api/videos/[id] - Delete a video
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
 
     // Check if video exists
     const existingVideo = await prisma.video.findUnique({
@@ -42,10 +43,11 @@ export async function DELETE(
 // GET /api/videos/[id] - Get a specific video
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
 
     const video = await prisma.video.findUnique({
       where: { id }
